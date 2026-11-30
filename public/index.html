@@ -149,4 +149,125 @@ body{padding-bottom:86px}
 (()=>{"use strict";
 const $=id=>document.getElementById(id),API=CONFIG.apiBase.replace(/\/+$/,"");
 const T={
-en:{eyebrow:"SYSTEM ONLINE • READY TO PAIR",hero1:"CONNECT YOUR",managed:"POWERED BY",totalUsers:"TOTAL USERS",sessions:"ACTIVE SESSIONS",bots:"ACTIVE BOTS",paired:"TOTAL PAIRED",pairTitle:"WHATSAPP PAIRING",pairDesc:"Enter your WhatsApp number to generate your pairing code.",numberLabel:"WHATSAPP PHONE NUMBER",numberHint:"Include country code. Enter 10–15 digits.",generate:"GENERATE PAIRING CODE →",success:"✓ PAIRING CODE GENERATED",copy:"COPY CODE",showQR:"SHOW QR",qrNote:"This QR contains your pairing code as text. It is not the WhatsApp linking QR.",systemStatus:"SYSTEM STATUS",liveMonitor:"Live API and service monitoring"
+en:{eyebrow:"SYSTEM ONLINE • READY TO PAIR",hero1:"CONNECT YOUR",managed:"POWERED BY",totalUsers:"TOTAL USERS",sessions:"ACTIVE SESSIONS",bots:"ACTIVE BOTS",paired:"TOTAL PAIRED",pairTitle:"WHATSAPP PAIRING",pairDesc:"Enter your WhatsApp number to generate your pairing code.",numberLabel:"WHATSAPP PHONE NUMBER",numberHint:"Include country code. Enter 10–15 digits.",generate:"GENERATE PAIRING CODE →",success:"✓ PAIRING CODE GENERATED",copy:"COPY CODE",showQR:"SHOW QR",qrNote:"This QR contains your pairing code as text. It is not the WhatsApp linking QR.",systemStatus:"SYSTEM STATUS",liveMonitor:"Live API and service monitoring"apiServer:"API SERVER",sessionStatus:"SESSION SERVICE",lastUpdate:"LAST UPDATE",dailyNew:"DAILY NEW",connection:"CONNECTION",refresh:"↻ REFRESH STATUS",historyTitle:"RECENT PAIRING HISTORY",historyDesc:"Your recent codes on this device",featuresTitle:"PLATFORM FEATURES",featuresDesc:"Built for a smooth pairing experience",faqTitle:"FAQ & HELP",faqDesc:"Frequently asked questions",docsTitle:"API DOCUMENTATION",docsDesc:"Existing public API endpoints",community:"JOIN OUR COMMUNITY",communityDesc:"Follow the official channel for updates and announcements.",footerText:"Powered by a public pairing API.",rights:"All rights reserved."},
+bn:{eyebrow:"সিস্টেম অনলাইন • পেয়ারিং প্রস্তুত",hero1:"আপনার",managed:"পরিচালনায়",totalUsers:"মোট ব্যবহারকারী",sessions:"সক্রিয় সেশন",bots:"সক্রিয় বট",paired:"মোট পেয়ারিং",pairTitle:"হোয়াটসঅ্যাপ পেয়ারিং",pairDesc:"পেয়ারিং কোড তৈরি করতে আপনার WhatsApp নম্বর দিন।",numberLabel:"হোয়াটসঅ্যাপ ফোন নম্বর",numberHint:"কান্ট্রি কোডসহ ১০–১৫টি সংখ্যা লিখুন।",generate:"পেয়ারিং কোড তৈরি করুন →",success:"✓ পেয়ারিং কোড তৈরি হয়েছে",copy:"কোড কপি",showQR:"QR দেখুন",qrNote:"এই QR-এ পেয়ারিং কোড লেখা আছে। এটি WhatsApp-এর আসল লিংকিং QR নয়।",systemStatus:"সিস্টেম স্ট্যাটাস",liveMonitor:"লাইভ API এবং সার্ভিস মনিটরিং",apiServer:"API সার্ভার",sessionStatus:"সেশন সার্ভিস",lastUpdate:"সর্বশেষ আপডেট",dailyNew:"আজকের নতুন",connection:"সংযোগ",refresh:"↻ স্ট্যাটাস রিফ্রেশ",historyTitle:"সাম্প্রতিক পেয়ারিং",historyDesc:"এই ডিভাইসে তৈরি করা সাম্প্রতিক কোড",featuresTitle:"প্ল্যাটফর্ম ফিচার",featuresDesc:"সহজ পেয়ারিং অভিজ্ঞতার জন্য তৈরি",faqTitle:"সাহায্য ও প্রশ্ন",faqDesc:"সাধারণ কিছু প্রশ্নের উত্তর",docsTitle:"API ডকুমেন্টেশন",docsDesc:"ব্যবহৃত পাবলিক API",community:"আমাদের কমিউনিটিতে যোগ দিন",communityDesc:"নতুন আপডেট পেতে অফিসিয়াল চ্যানেল অনুসরণ করুন।",footerText:"পাবলিক পেয়ারিং API দ্বারা পরিচালিত।",rights:"সর্বস্বত্ব সংরক্ষিত।"}};
+let lang=CONFIG.settings.language==="bn"?"bn":"en",sound=CONFIG.settings.sound,lastCode="";
+function toast(s){const e=$("toast");e.textContent=s;e.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.classList.remove("show"),2600)}
+function beep(ok=true){if(!sound)return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=new A(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=ok?720:180;g.gain.setValueAtTime(.07,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.15);o.start();o.stop(c.currentTime+.15)}catch(e){}}
+function brand(){document.title=CONFIG.brand.name+" | Pairing";$("brandName").textContent=CONFIG.brand.name;$("footerBrand").textContent=CONFIG.brand.name;$("owner").textContent=CONFIG.brand.ownerName||CONFIG.brand.owner;$("description").textContent=CONFIG.brand.description;$("channelLink").href=CONFIG.brand.channel||"#";if(CONFIG.brand.logo){const i=new Image();i.src=CONFIG.brand.logo;i.alt=CONFIG.brand.name+" logo";i.onerror=()=>$("logo").textContent="X";$("logo").replaceChildren(i)}else $("logo").textContent=CONFIG.brand.name.slice(0,1).toUpperCase();if(CONFIG.theme.primary)document.documentElement.style.setProperty("--green",CONFIG.theme.primary);if(CONFIG.brand.background){document.body.style.backgroundImage=`linear-gradient(#07110de8,#07110de8),url("${CONFIG.brand.background}")`;document.body.style.backgroundSize="cover";document.body.style.backgroundAttachment="fixed"}}
+function translate(){document.documentElement.lang=lang;document.querySelectorAll("[data-i18n]").forEach(e=>{const k=e.dataset.i18n;if(T[lang][k])e.textContent=T[lang][k]});$("langBtn").textContent=lang==="en"?"বাংলা":"EN"}
+function theme(t){document.body.classList.toggle("light",t==="light");$("themeBtn").textContent=t==="light"?"☾":"☀";try{localStorage.setItem("pair-theme",t)}catch(e){}}
+$("themeBtn").onclick=()=>{theme(document.body.classList.contains("light")?"dark":"light");beep()};
+$("langBtn").onclick=()=>{lang=lang==="en"?"bn":"en";translate();beep()};
+$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent=sound?"♫":"♪";toast(sound?"Sound enabled":"Sound disabled");beep()};
+async function api(path,opts={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),CONFIG.settings.requestTimeout);try{const r=await fetch(API+path,{...opts,signal:c.signal,headers:{Accept:"application/json",...(opts.body?{"Content-Type":"application/json"}:{}),...opts.headers}});let d;try{d=await r.json()}catch(e){throw Error("Invalid JSON response from API")};if(!r.ok)throw Error(d.error||d.message||"Request failed ("+r.status+")");return d}finally{clearTimeout(t)}}
+function stat(id,v){$(id).textContent=Number.isFinite(Number(v))?Number(v).toLocaleString():"—"}
+async function refresh(){ $("apiStatus").textContent="Checking...";try{const h=await api("/api/health");if(h.status!=="ok")throw Error("Health check failed");$("apiStatus").textContent="Online";$("apiPill").textContent="● ONLINE";$("apiPill").classList.add("online");$("connection").textContent="Connected";const s=await api("/api/stats");stat("totalUsers",s.totalUsers);stat("activeSessions",s.activeSessions);stat("activeBots",s.activeBots);stat("totalPaired",s.totalPaired);stat("dailyNew",s.dailyNew);$("sessionStatus").textContent=Number(s.activeSessions)>0?"Active":"No active sessions"}catch(e){$("apiStatus").textContent="Offline";$("apiPill").textContent="● OFFLINE";$("apiPill").classList.remove("online");$("connection").textContent="Disconnected";$("sessionStatus").textContent="Unavailable";console.warn(e.message)}$("lastUpdate").textContent=new Date().toLocaleTimeString()}
+$("refreshBtn").onclick=()=>{refresh();beep()};
+function history(){try{const x=JSON.parse(localStorage.getItem("pair-history")||"[]");return Array.isArray(x)?x:[]}catch(e){return[]}}
+function save(item){const h=history();h.unshift(item);try{localStorage.setItem("pair-history",JSON.stringify(h.slice(0,CONFIG.settings.historyLimit)))}catch(e){}renderHistory()}
+function renderHistory(){const el=$("history");el.replaceChildren();const h=history();if(!h.length){el.innerHTML='<div class="empty">No pairing history yet.</div>';return}h.forEach(x=>{const row=document.createElement("div");row.className="history-item";const left=document.createElement("div"),n=document.createElement("strong"),d=document.createElement("small"),c=document.createElement("span");n.textContent="+"+x.number;d.textContent=new Date(x.time).toLocaleString();c.className="history-code";c.textContent=x.code;left.append(n,d);row.append(left,c);el.append(row)})}
+function qr(code){$("qrcode").replaceChildren();$("qrArea").style.display="block";if(typeof QRCode==="undefined"){$("qrcode").textContent="QR library unavailable";return}new QRCode($("qrcode"),{text:code,width:190,height:190,colorDark:"#06150c",colorLight:"#fff",correctLevel:QRCode.CorrectLevel.M})}
+$("qrBtn").onclick=()=>{if(!lastCode)return;if($("qrArea").style.display==="block"){$("qrArea").style.display="none";$("qrcode").replaceChildren()}else qr(lastCode);beep()};
+$("copyBtn").onclick=async()=>{if(!lastCode)return;try{await navigator.clipboard.writeText(lastCode);toast("Pairing code copied!")}catch(e){const a=document.createElement("textarea");a.value=lastCode;document.body.append(a);a.select();try{document.execCommand("copy");toast("Pairing code copied!")}catch(x){toast("Copy failed. Select the code manually.")}a.remove()}beep()};
+$("pairForm").onsubmit=async e=>{e.preventDefault();const number=$("number").value.replace(/\D/g,"");if(!/^\d{10,15}$/.test(number)){toast("Enter a valid 10–15 digit phone number.");beep(false);return}const b=$("pairBtn");b.disabled=true;b.textContent="Connecting...";$("result").style.display="none";lastCode="";try{const d=await api("/api/pair",{method:"POST",body:JSON.stringify({number,brand:{name:CONFIG.brand.name,banner:CONFIG.brand.banner,owner:CONFIG.brand.owner,ownerName:CONFIG.brand.ownerName,channel:CONFIG.brand.channel}})});if(!d.code||!/^[A-Za-z0-9]{8}$/.test(String(d.code)))throw Error("API did not return a valid 8-character pairing code");lastCode=String(d.code).toUpperCase();$("pairCode").textContent=lastCode;$("expiry").textContent=d.expiresIn?"Code expiry: "+d.expiresIn+" seconds":"";$("result").style.display="block";save({number:d.number||number,code:lastCode,time:Date.now()});toast("Pairing code generated successfully!");beep()}catch(err){toast(err.name==="AbortError"?"Request timed out. Please try again.":err.message);beep(false);console.error(err)}finally{b.disabled=false;b.innerHTML='<span data-i18n="generate">'+T[lang].generate+"</span>"}};
+document.querySelectorAll(".faq-question").forEach(b=>b.onclick=()=>{const item=b.parentElement;item.classList.toggle("open");b.querySelector("span").textContent=item.classList.contains("open")?"−":"＋"});
+function init(){brand();translate();renderHistory();$("year").textContent=new Date().getFullYear();let saved;try{saved=localStorage.getItem("pair-theme")}catch(e){}theme(saved||CONFIG.settings.defaultTheme);refresh();setInterval(refresh,CONFIG.settings.statsRefresh)}
+init();
+})();
+</script>
+
+<!-- XDM MUSIC PLAYER SCRIPT -->
+<script>
+(() => {
+  const audio = document.getElementById('siteAudio');
+  const playBtn = document.getElementById('musicPlay');
+  const prevBtn = document.getElementById('musicPrev');
+  const nextBtn = document.getElementById('musicNext');
+  const shuffleBtn = document.getElementById('musicShuffle');
+  const repeatBtn = document.getElementById('musicRepeat');
+  const title = document.getElementById('musicTitle');
+  const state = document.getElementById('musicState');
+  const progress = document.getElementById('musicProgress');
+  if (!audio || !playBtn || !title || !progress) return;
+
+  const tracks = [
+    { name: 'Teri Yaadon Mein', src: 'assets/teri-yaadon-mein.mp3' },
+    { name: 'Jahaan Tum Ho', src: 'assets/jahaan-tum-ho.mp3' },
+    { name: 'Jo Tere Sang', src: 'assets/jo-tere-sang.mp3' },
+    { name: 'Maand', src: 'assets/maand.mp3' },
+    { name: 'Chaahat', src: 'assets/chaahat.mp3' }
+  ];
+  let current = 0, shuffle = false, repeat = false;
+
+  function loadTrack(index, autoplay) {
+    current = (index + tracks.length) % tracks.length;
+    audio.src = tracks[current].src;
+    title.textContent = tracks[current].name;
+    state.textContent = 'X DAIRY MILK • MUSIC';
+    if (autoplay) audio.play().catch(() => {
+      state.textContent = 'TAP PLAY TO START MUSIC';
+      playBtn.textContent = '▶';
+    });
+  }
+  function play() {
+    if (!audio.src) loadTrack(current, false);
+    audio.play().then(() => {
+      playBtn.textContent = 'Ⅱ';
+      state.textContent = 'NOW PLAYING';
+    }).catch(() => {
+      state.textContent = 'TAP PLAY TO START MUSIC';
+    });
+  }
+  function pause() {
+    audio.pause();
+    playBtn.textContent = '▶';
+    state.textContent = 'PAUSED';
+  }
+  function next() {
+    let n = current + 1;
+    if (shuffle && tracks.length > 1) {
+      do { n = Math.floor(Math.random() * tracks.length); } while (n === current);
+    }
+    loadTrack(n, true);
+  }
+  playBtn.addEventListener('click', () => audio.paused ? play() : pause());
+  prevBtn?.addEventListener('click', () => loadTrack(current - 1, true));
+  nextBtn?.addEventListener('click', next);
+  shuffleBtn?.addEventListener('click', () => {
+    shuffle = !shuffle;
+    shuffleBtn.classList.toggle('active', shuffle);
+    state.textContent = shuffle ? 'SHUFFLE ON' : 'SHUFFLE OFF';
+  });
+  repeatBtn?.addEventListener('click', () => {
+    repeat = !repeat;
+    audio.loop = repeat;
+    repeatBtn.classList.toggle('active', repeat);
+    state.textContent = repeat ? 'REPEAT ON' : 'REPEAT OFF';
+  });
+  audio.addEventListener('play', () => { playBtn.textContent = 'Ⅱ'; });
+  audio.addEventListener('pause', () => { playBtn.textContent = '▶'; });
+  audio.addEventListener('timeupdate', () => {
+    if (audio.duration) progress.style.width = (audio.currentTime / audio.duration * 100) + '%';
+  });
+  audio.addEventListener('ended', () => {
+    if (!repeat) next();
+  });
+  audio.addEventListener('error', () => {
+    state.textContent = 'AUDIO FILE NOT FOUND';
+  });
+
+  // Browsers commonly block sound autoplay; start on the first user interaction.
+  loadTrack(0, false);
+  const startOnFirstTap = () => {
+    if (audio.paused) play();
+    document.removeEventListener('pointerdown', startOnFirstTap);
+    document.removeEventListener('keydown', startOnFirstTap);
+  };
+  document.addEventListener('pointerdown', startOnFirstTap, { once: true });
+  document.addEventListener('keydown', startOnFirstTap, { once: true });
+})();
+</script>
+<!-- /XDM MUSIC PLAYER SCRIPT -->
+
+</body></html>
