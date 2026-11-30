@@ -149,7 +149,7 @@ body{padding-bottom:86px}
 (()=>{"use strict";
 const $=id=>document.getElementById(id),API=CONFIG.apiBase.replace(/\/+$/,"");
 const T={
-en:{eyebrow:"SYSTEM ONLINE • READY TO PAIR",hero1:"CONNECT YOUR",managed:"POWERED BY",totalUsers:"TOTAL USERS",sessions:"ACTIVE SESSIONS",bots:"ACTIVE BOTS",paired:"TOTAL PAIRED",pairTitle:"WHATSAPP PAIRING",pairDesc:"Enter your WhatsApp number to generate your pairing code.",numberLabel:"WHATSAPP PHONE NUMBER",numberHint:"Include country code. Enter 10–15 digits.",generate:"GENERATE PAIRING CODE →",success:"✓ PAIRING CODE GENERATED",copy:"COPY CODE",showQR:"SHOW QR",qrNote:"This QR contains your pairing code as text. It is not the WhatsApp linking QR.",systemStatus:"SYSTEM STATUS",liveMonitor:"Live API and service monitoring"apiServer:"API SERVER",sessionStatus:"SESSION SERVICE",lastUpdate:"LAST UPDATE",dailyNew:"DAILY NEW",connection:"CONNECTION",refresh:"↻ REFRESH STATUS",historyTitle:"RECENT PAIRING HISTORY",historyDesc:"Your recent codes on this device",featuresTitle:"PLATFORM FEATURES",featuresDesc:"Built for a smooth pairing experience",faqTitle:"FAQ & HELP",faqDesc:"Frequently asked questions",docsTitle:"API DOCUMENTATION",docsDesc:"Existing public API endpoints",community:"JOIN OUR COMMUNITY",communityDesc:"Follow the official channel for updates and announcements.",footerText:"Powered by a public pairing API.",rights:"All rights reserved."},
+en:{eyebrow:"SYSTEM ONLINE • READY TO PAIR",hero1:"CONNECT YOUR",managed:"POWERED BY",totalUsers:"TOTAL USERS",sessions:"ACTIVE SESSIONS",bots:"ACTIVE BOTS",paired:"TOTAL PAIRED",pairTitle:"WHATSAPP PAIRING",pairDesc:"Enter your WhatsApp number to generate your pairing code.",numberLabel:"WHATSAPP PHONE NUMBER",numberHint:"Include country code. Enter 10–15 digits.",generate:"GENERATE PAIRING CODE →",success:"✓ PAIRING CODE GENERATED",copy:"COPY CODE",showQR:"SHOW QR",qrNote:"This QR contains your pairing code as text. It is not the WhatsApp linking QR.",systemStatus:"SYSTEM STATUS",liveMonitor:"Live API and service monitoring",apiServer:"API SERVER",sessionStatus:"SESSION SERVICE",lastUpdate:"LAST UPDATE",dailyNew:"DAILY NEW",connection:"CONNECTION",refresh:"↻ REFRESH STATUS",historyTitle:"RECENT PAIRING HISTORY",historyDesc:"Your recent codes on this device",featuresTitle:"PLATFORM FEATURES",featuresDesc:"Built for a smooth pairing experience",faqTitle:"FAQ & HELP",faqDesc:"Frequently asked questions",docsTitle:"API DOCUMENTATION",docsDesc:"Existing public API endpoints",community:"JOIN OUR COMMUNITY",communityDesc:"Follow the official channel for updates and announcements.",footerText:"Powered by a public pairing API.",rights:"All rights reserved."},
 bn:{eyebrow:"সিস্টেম অনলাইন • পেয়ারিং প্রস্তুত",hero1:"আপনার",managed:"পরিচালনায়",totalUsers:"মোট ব্যবহারকারী",sessions:"সক্রিয় সেশন",bots:"সক্রিয় বট",paired:"মোট পেয়ারিং",pairTitle:"হোয়াটসঅ্যাপ পেয়ারিং",pairDesc:"পেয়ারিং কোড তৈরি করতে আপনার WhatsApp নম্বর দিন।",numberLabel:"হোয়াটসঅ্যাপ ফোন নম্বর",numberHint:"কান্ট্রি কোডসহ ১০–১৫টি সংখ্যা লিখুন।",generate:"পেয়ারিং কোড তৈরি করুন →",success:"✓ পেয়ারিং কোড তৈরি হয়েছে",copy:"কোড কপি",showQR:"QR দেখুন",qrNote:"এই QR-এ পেয়ারিং কোড লেখা আছে। এটি WhatsApp-এর আসল লিংকিং QR নয়।",systemStatus:"সিস্টেম স্ট্যাটাস",liveMonitor:"লাইভ API এবং সার্ভিস মনিটরিং",apiServer:"API সার্ভার",sessionStatus:"সেশন সার্ভিস",lastUpdate:"সর্বশেষ আপডেট",dailyNew:"আজকের নতুন",connection:"সংযোগ",refresh:"↻ স্ট্যাটাস রিফ্রেশ",historyTitle:"সাম্প্রতিক পেয়ারিং",historyDesc:"এই ডিভাইসে তৈরি করা সাম্প্রতিক কোড",featuresTitle:"প্ল্যাটফর্ম ফিচার",featuresDesc:"সহজ পেয়ারিং অভিজ্ঞতার জন্য তৈরি",faqTitle:"সাহায্য ও প্রশ্ন",faqDesc:"সাধারণ কিছু প্রশ্নের উত্তর",docsTitle:"API ডকুমেন্টেশন",docsDesc:"ব্যবহৃত পাবলিক API",community:"আমাদের কমিউনিটিতে যোগ দিন",communityDesc:"নতুন আপডেট পেতে অফিসিয়াল চ্যানেল অনুসরণ করুন।",footerText:"পাবলিক পেয়ারিং API দ্বারা পরিচালিত।",rights:"সর্বস্বত্ব সংরক্ষিত।"}};
 let lang=CONFIG.settings.language==="bn"?"bn":"en",sound=CONFIG.settings.sound,lastCode="";
 function toast(s){const e=$("toast");e.textContent=s;e.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.classList.remove("show"),2600)}
@@ -174,6 +174,50 @@ $("pairForm").onsubmit=async e=>{e.preventDefault();const number=$("number").val
 document.querySelectorAll(".faq-question").forEach(b=>b.onclick=()=>{const item=b.parentElement;item.classList.toggle("open");b.querySelector("span").textContent=item.classList.contains("open")?"−":"＋"});
 function init(){brand();translate();renderHistory();$("year").textContent=new Date().getFullYear();let saved;try{saved=localStorage.getItem("pair-theme")}catch(e){}theme(saved||CONFIG.settings.defaultTheme);refresh();setInterval(refresh,CONFIG.settings.statsRefresh)}
 init();
+})();
+</script>
+
+<!-- Pairing form safety handler: prevents accidental native page refresh -->
+<script>
+(() => {
+  const form = document.getElementById('pairForm');
+  if (!form) return;
+  document.addEventListener('submit', async (event) => {
+    if (event.target !== form) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const btn = document.getElementById('pairBtn');
+    const input = document.getElementById('number');
+    const toast = (message) => {
+      const el = document.getElementById('toast');
+      if (el) { el.textContent = message; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 3000); }
+    };
+    const number = (input?.value || '').replace(/\D/g, '');
+    if (!/^\d{10,15}$/.test(number)) { toast('Enter a valid 10–15 digit phone number with country code.'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Connecting...'; }
+    try {
+      const response = await fetch('/api/pair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ number, brand: { name: 'X DAIRY MILK MD', owner: 'SOUVIK', ownerName: 'SOUVIK' } })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || data.message || `Server error (${response.status})`);
+      if (!data.code) throw new Error('Server did not return a pairing code.');
+      const result = document.getElementById('result');
+      const code = document.getElementById('pairCode');
+      const expiry = document.getElementById('expiry');
+      if (code) code.textContent = String(data.code).toUpperCase();
+      if (expiry) expiry.textContent = data.expiresIn ? `Code expiry: ${data.expiresIn} seconds` : '';
+      if (result) result.style.display = 'block';
+      toast('Pairing code generated.');
+    } catch (error) {
+      console.error('Pairing request failed:', error);
+      toast(error.message || 'Pairing failed. Check Render logs.');
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<span>GENERATE PAIRING CODE →</span>'; }
+    }
+  }, true);
 })();
 </script>
 
